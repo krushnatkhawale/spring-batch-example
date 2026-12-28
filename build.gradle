@@ -18,7 +18,7 @@ buildscript {
 
 plugins {
     id 'java'
-    id 'io.github.krushnatkhawale.blogify' version '0.3.0' apply false
+    id 'io.github.krushnatkhawale.blogify' version '0.3.1' apply false
 }
 
 allprojects {

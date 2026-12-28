@@ -25,7 +25,19 @@ class MetadataQuestionControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Spring Batch Metadata Assistant")));
+                        "Spring Batch Metadata Assistant")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Know your assistant")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Date-range reports")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Failure context")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Technical details")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "getLatestFailedBatchRuns(count)")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "step-level")));
     }
 
     @Test

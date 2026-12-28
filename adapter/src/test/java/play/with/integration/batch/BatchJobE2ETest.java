@@ -121,6 +121,7 @@ class BatchJobE2ETest {
                 .thenThrow(new ResourceAccessException("Connection refused"));
 
         File tempFile = createTempInputFile("Alice");
+        Path reportFile = reportFileFor(tempFile);
 
         try {
             JobParameters params = new JobParametersBuilder()
@@ -134,8 +135,17 @@ class BatchJobE2ETest {
             assertEquals(ExitStatus.FAILED.getExitCode(), execution.getExitStatus().getExitCode());
             assertTrue(execution.getStepExecutions().iterator().next().getFailureExceptions().stream()
                     .anyMatch(exception -> hasCause(exception, ResourceAccessException.class)));
+            assertTrue(Files.readString(reportFile).contains("\"status\":\"FAILED\""));
+            assertTrue(Files.readString(reportFile).contains("Connection refused"));
+            String exitMessage = jdbcTemplate.queryForObject(
+                    "SELECT EXIT_MESSAGE FROM BATCH_JOB_EXECUTION WHERE JOB_EXECUTION_ID = ?",
+                    String.class,
+                    execution.getId());
+            assertNotNull(exitMessage);
+            assertTrue(exitMessage.contains("Connection refused"));
         } finally {
             Files.deleteIfExists(tempFile.toPath());
+            Files.deleteIfExists(reportFile);
         }
     }
 
@@ -160,6 +170,7 @@ class BatchJobE2ETest {
             assertNotNull(execution.getJobParameters().getLong("run.id"));
             assertEquals(BatchStatus.COMPLETED, execution.getStatus());
             assertTrue(Files.exists(reportFile), "afterJob should write the report before the job returns");
+            assertTrue(Files.readString(reportFile).contains("\"status\":\"COMPLETED\""));
         } finally {
             Files.deleteIfExists(tempFile.toPath());
             Files.deleteIfExists(reportFile);
@@ -187,7 +198,7 @@ class BatchJobE2ETest {
 
     private Path reportFileFor(File inputFile) {
         String filename = inputFile.getName();
-        return Path.of("Report-" + filename.substring(0, filename.lastIndexOf('.')) + ".json");
+        return Path.of("report-" + filename.substring(0, filename.lastIndexOf('.')) + ".json");
     }
 
     private boolean hasCause(Throwable throwable, Class<? extends Throwable> causeType) {

@@ -11,6 +11,9 @@ import java.util.List;
 public class Report implements Serializable {
 
     private String filename;
+    private String status;
+    private String exitCode;
+    private List<String> failureReasons = new ArrayList<>();
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private Count jobStats;
@@ -22,6 +25,30 @@ public class Report implements Serializable {
 
     public void setFilename(String filename) {
         this.filename = filename;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getExitCode() {
+        return exitCode;
+    }
+
+    public void setExitCode(String exitCode) {
+        this.exitCode = exitCode;
+    }
+
+    public List<String> getFailureReasons() {
+        return failureReasons;
+    }
+
+    public void setFailureReasons(List<String> failureReasons) {
+        this.failureReasons = failureReasons;
     }
 
     public String getStartTime() {

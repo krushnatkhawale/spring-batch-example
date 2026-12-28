@@ -1,6 +1,8 @@
 package play.with.integration.batch.listener;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.listener.JobExecutionListener;
 import org.springframework.batch.core.job.parameters.JobParameters;
@@ -16,7 +18,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -33,11 +37,19 @@ public class JobListener implements JobExecutionListener {
 
     @Override
     public void afterJob(JobExecution jobExecution) {
-        log.info("afterJob");
+        log.info("afterJob, executionId={}, status={}", jobExecution.getId(), jobExecution.getStatus());
+        List<String> failureReasons = getFailureReasons(jobExecution);
+        if (jobExecution.getStatus() == BatchStatus.FAILED && !failureReasons.isEmpty()) {
+            String conciseReasons = String.join("; ", failureReasons);
+            ExitStatus exitStatus = jobExecution.getExitStatus();
+            if (!exitStatus.getExitDescription().contains(conciseReasons)) {
+                jobExecution.setExitStatus(exitStatus.addExitDescription(conciseReasons));
+            }
+        }
         Report report = getJobReport(jobExecution);
         writeReportToFile(report);
         jobExecution.getExecutionContext().put("jobReport", report);
-        log.info("afterJob complete, report: {}", JsonUtils.toString(report));
+        log.info("afterJob complete, executionId={}, report: {}", jobExecution.getId(), JsonUtils.toString(report));
     }
 
     private void writeReportToFile(Report report) {
@@ -68,12 +80,40 @@ public class JobListener implements JobExecutionListener {
 
         Report report = new Report();
         report.setFilename(getFileName(inputFilePath));
+        report.setStatus(jobExecution.getStatus().toString());
+        report.setExitCode(jobExecution.getExitStatus().getExitCode());
+        report.setFailureReasons(getFailureReasons(jobExecution));
         report.setStartTime(startTime);
         report.setEndTime(endTime);
         report.setJobStats(new Count(readCount, readSkipCount, processSkipCount, writeCount, writeSkipCount));
         List<StepReport> stepReports = stepExecutions.stream().map(StepReport::obtainStats).collect(Collectors.toList());
         report.setSteps(stepReports);
         return report;
+    }
+
+    private List<String> getFailureReasons(JobExecution jobExecution) {
+        Set<String> reasons = new LinkedHashSet<>();
+        jobExecution.getFailureExceptions().forEach(exception -> reasons.add(getRootCauseDescription(exception)));
+        jobExecution.getStepExecutions().stream()
+                .flatMap(stepExecution -> stepExecution.getFailureExceptions().stream())
+                .forEach(exception -> reasons.add(getRootCauseDescription(exception)));
+
+        if (reasons.isEmpty()
+                && jobExecution.getStatus() == BatchStatus.FAILED
+                && !jobExecution.getExitStatus().getExitDescription().isBlank()) {
+            reasons.add(jobExecution.getExitStatus().getExitDescription());
+        }
+        return List.copyOf(reasons);
+    }
+
+    private String getRootCauseDescription(Throwable exception) {
+        Throwable rootCause = exception;
+        while (rootCause.getCause() != null && rootCause.getCause() != rootCause) {
+            rootCause = rootCause.getCause();
+        }
+        String message = rootCause.getMessage();
+        return rootCause.getClass().getSimpleName()
+                + (message == null || message.isBlank() ? "" : ": " + message);
     }
 
     private String getFileName(String filePath) {

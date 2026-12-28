@@ -1,15 +1,15 @@
 ---
-title: "Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch"
-slug: "file-ingestion-pipeline-spring-integration-batch"
+title: "Spring Integration - automating file ingestion to spring-batch"
+slug: "spring-integration-automating-file-ingestion-to-spring-batch"
 author: "Krushna Khawale"
 date: "2026-11-27"
-description: "How Spring Integration complements Spring Batch in the adapter module by managing signal-based file polling, pre-execution validation, JobLaunchingGateway triggers, and post-batch archiving."
+description: "How Spring Integration can automate file ingestion for Spring Batch ETL processes with readiness signals, pre-execution validation, job triggering, and post-batch file routing."
 tags: [Spring Integration, Spring Batch, File Processing, Enterprise Integration Patterns, Java]
 version: "0.1.0"
-commit: "2fd2d9b"
-repoUrl: "https://github.com/krushnatkhawale/blogify"
+commit: "98f7624"
+repoUrl: "https://github.com/krushnatkhawale/spring-batch-example"
 problem: |
-  Spring Batch excels at chunk-oriented data processing and transaction checkpoints, but it is strictly an execution engine. It cannot natively detect when an upstream producer has finished writing a file to disk, validate filenames prior to database record creation, or move files to archive and quarantine folders based on job results. Relying on basic cron jobs or custom file watchers introduces race conditions on partially written files, pollutes JobRepository tables with failed executions from invalid files, and leaves files stranded in input folders.
+  File-to-database and file-to-API ETL is a common Spring Batch use case, but a batch job normally starts only after an external system places a file. Cron jobs and custom watchers can miss partial uploads, run jobs for invalid inputs, and leave files without a clear processed or failed destination. Spring Integration provides the event-driven file-ingestion layer around Spring Batch: it detects readiness, validates and routes incoming files, launches the appropriate job, and moves the file after execution.
 insight: |
   Spring Integration solves file orchestration by wrapping Spring Batch in an automated ingestion pipeline. Using Spring Integration File adapters and Enterprise Integration Patterns (EIP), the adapter module implements: a two-phase signal file (.GO) handshake to guarantee write completion, pre-launch filtering to isolate invalid files in app-invalid/ before touching the database, a JobLaunchingGateway to dispatch dynamic JobParameters, and a status-based router that moves finished files to app-processed/ or failed files to app-failed/.
 diagram: |
@@ -45,6 +45,10 @@ takeaways:
 ---
 
 ## Why Pair Spring Integration with Spring Batch?
+
+Automating file ingestion is a common ETL use case: an upstream system extracts data, writes it to a file, and deposits it in a directory. Spring Batch then handles the ETL work - reading records, transforming or validating them, and loading or calling downstream systems - while Spring Integration automates the event-driven file boundary around it.
+
+This separation keeps the pipeline resilient. Spring Integration waits for a complete file, performs pre-flight checks, starts Spring Batch with file-specific parameters, and applies post-execution routing. Spring Batch remains responsible for chunk processing, retries, skips, transactions, and job metadata. Together, they turn a directory drop into a repeatable, observable ingestion process instead of an operator-driven or cron-scheduled batch.
 
 Spring Batch is the standard for chunk-oriented batch processing in Java. It excels at:
 - Chunk-based commits (`ItemReader`, `ItemProcessor`, `ItemWriter`).

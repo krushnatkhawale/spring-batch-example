@@ -10,6 +10,8 @@
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: #172033;
             background: #f3f6fb;
+            --accent: #18743a;
+            --accent-soft: #edf8ef;
         }
         body {
             margin: 0;
@@ -24,8 +26,136 @@
             background: #fff;
             box-shadow: 0 12px 36px rgb(23 32 51 / 8%);
         }
-        h1 { margin-top: 0; }
+        h1 { margin: 0.25rem 0 0.5rem; font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -0.045em; }
         p { line-height: 1.55; }
+        .eyebrow {
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .intro { max-width: 620px; margin: 0; color: #536179; }
+        .assistant-guide {
+            margin: 1.5rem 0;
+            border: 1px solid #dce9df;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8fcf8, #f1f8f2);
+            overflow: hidden;
+        }
+        .assistant-guide > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            list-style: none;
+        }
+        .assistant-guide > summary::-webkit-details-marker { display: none; }
+        .assistant-guide > summary::after {
+            content: "+";
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+        .assistant-guide[open] > summary::after { content: "\2212"; }
+        .assistant-guide[open] > summary { border-bottom: 1px solid #dce9df; }
+        .guide-content { padding: 1.25rem; }
+        .capabilities {
+            padding: 1.25rem;
+        }
+        .capabilities-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .capabilities-heading h2 { margin: 0; font-size: 1.25rem; }
+        .capabilities-heading p { margin: 0; color: #536179; font-size: 0.9rem; }
+        .capability-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .capability-card {
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid #dce3ee;
+            border-radius: 9px;
+            background: #fff;
+        }
+        .capability-card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+        .capability-card p { margin: 0; color: #536179; font-size: 0.9rem; }
+        .capability-number {
+            display: inline-grid;
+            width: 1.7rem;
+            height: 1.7rem;
+            margin-bottom: 0.65rem;
+            place-items: center;
+            border-radius: 7px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 750;
+        }
+        .data-note {
+            margin: 1rem 0 0;
+            padding-top: 0.8rem;
+            border-top: 1px solid #dce9df;
+            color: #536179;
+            font-size: 0.85rem;
+        }
+        .guide-mode {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin: 0 0 1rem;
+            padding: 0;
+            border: 0;
+        }
+        .guide-mode legend {
+            width: 100%;
+            margin-bottom: 0.4rem;
+            padding: 0;
+            color: #536179;
+            font-size: 0.9rem;
+            font-weight: 650;
+        }
+        .guide-mode label {
+            display: inline-block;
+            margin: 0;
+            padding: 0.4rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #fff;
+            color: #536179;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .guide-mode input { position: absolute; opacity: 0; pointer-events: none; }
+        .guide-mode input:checked + label {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .guide-mode input:focus-visible + label {
+            outline: 3px solid #8cc9a0;
+            outline-offset: 2px;
+        }
+        .technical-panel h3 { margin: 1rem 0 0.35rem; font-size: 1rem; }
+        .technical-panel h3:first-child { margin-top: 0; }
+        .technical-panel p, .technical-panel li { color: #536179; font-size: 0.9rem; line-height: 1.55; }
+        .technical-panel ul { margin: 0.35rem 0 0.75rem; padding-left: 1.3rem; }
+        .technical-panel code {
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            background: #e8edf5;
+            color: #27364c;
+        }
         label { display: block; margin: 1.5rem 0 0.5rem; font-weight: 650; }
         textarea {
             box-sizing: border-box;
@@ -42,13 +172,13 @@
             padding: 0.7rem 1.1rem;
             border: 0;
             border-radius: 8px;
-            background: #175cd3;
+            background: var(--accent);
             color: #fff;
             font: inherit;
             font-weight: 650;
             cursor: pointer;
         }
-        button:hover { background: #1249a8; }
+        button:hover { background: #125b2e; }
         .result {
             margin-top: 1.5rem;
             padding: 1rem;
@@ -94,21 +224,93 @@
         }
         .error { color: #b42318; }
         .hint { color: #536179; font-size: 0.95rem; }
+        @media (max-width: 600px) {
+            body { padding: 1rem 0.6rem; }
+            main { padding: 1.25rem; }
+            .capabilities { padding: 1rem; }
+            .guide-content { padding: 1rem; }
+            .capabilities-heading { display: block; }
+            .capabilities-heading p { margin-top: 0.35rem; }
+            .capability-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
 <main>
-    <h1>Spring Batch Metadata Assistant</h1>
-    <p>Ask about processed files, job status, or record counts. Answers come from Spring Batch
-        execution metadata; the assistant cannot see original input-file contents.</p>
+    <header>
+        <div class="eyebrow">Spring Batch · Metadata</div>
+        <h1>Spring Batch Metadata Assistant</h1>
+        <p class="intro">Ask about job activity, file outcomes, and recorded failure details—grounded in your Spring Batch metadata.</p>
+    </header>
+
+    <details class="assistant-guide">
+        <summary>Know your assistant</summary>
+        <div class="guide-content">
+        <fieldset class="guide-mode" aria-label="Assistant guide detail level">
+            <legend>Explain this in:</legend>
+            <input type="radio" id="guide-plain" name="guide-mode" value="plain" checked>
+            <label for="guide-plain">Plain language</label>
+            <input type="radio" id="guide-technical" name="guide-mode" value="technical">
+            <label for="guide-technical">Technical details</label>
+        </fieldset>
+
+        <section class="capabilities" id="guide-plain-panel" aria-labelledby="capabilities-title">
+            <div class="capabilities-heading">
+                <h2 id="capabilities-title">What you can find out</h2>
+                <p>Ask naturally; the assistant chooses the relevant lookup.</p>
+            </div>
+            <div class="capability-grid">
+                <article class="capability-card">
+                    <span class="capability-number" aria-hidden="true">01</span>
+                    <h3>Daily activity</h3>
+                    <p>See today's or a specific date's completed and failed jobs, file details, and record counts. Up to 100 details per day.</p>
+                </article>
+                <article class="capability-card">
+                    <span class="capability-number" aria-hidden="true">02</span>
+                    <h3>Date-range reports</h3>
+                    <p>List executions across an inclusive start and end date, with all matching file details.</p>
+                </article>
+                <article class="capability-card">
+                    <span class="capability-number" aria-hidden="true">03</span>
+                    <h3>Latest runs</h3>
+                    <p>Review the latest runs—or latest failed runs—across all dates. Up to 100 runs per request.</p>
+                </article>
+                <article class="capability-card">
+                    <span class="capability-number" aria-hidden="true">04</span>
+                    <h3>Failure context</h3>
+                    <p>Get the recorded Spring Batch status, exit code, and exit message when available.</p>
+                </article>
+            </div>
+            <p class="data-note"><strong>Good to know:</strong> The assistant reads execution metadata, not original input-file contents or full application logs. If a failure message was not recorded, it won't guess the cause.</p>
+        </section>
+
+        <section class="capabilities technical-panel" id="guide-technical-panel" aria-labelledby="technical-title" hidden>
+            <div class="capabilities-heading">
+                <h2 id="technical-title">Exposed metadata tools</h2>
+                <p>Read-only queries over Spring Batch metadata.</p>
+            </div>
+            <h3><code>getTodaysBatchSummary()</code></h3>
+            <p>Queries completed executions for today. Returns counts, record totals, file details, and job <code>STATUS</code>, <code>EXIT_CODE</code>, and <code>EXIT_MESSAGE</code>. File details are capped at 100.</p>
+            <h3><code>getBatchSummaryForDate(date)</code></h3>
+            <p>Same summary for one ISO date (<code>YYYY-MM-DD</code>), with up to 100 file details.</p>
+            <h3><code>getBatchSummaryForDateRange(startDate, endDate)</code></h3>
+            <p>Queries an inclusive date range and returns all matching file details; there is no 100-row cap.</p>
+            <h3><code>getLatestBatchRuns(count)</code></h3>
+            <p>Returns the latest finished runs across all dates, newest first, up to 100.</p>
+            <h3><code>getLatestFailedBatchRuns(count)</code></h3>
+            <p>Returns the latest failed runs across all dates, newest first, up to 100, including job-level exit code and exit message.</p>
+            <p class="data-note"><strong>Current scope:</strong> Queries join <code>BATCH_JOB_EXECUTION</code>, <code>BATCH_JOB_EXECUTION_PARAMS</code>, and aggregated <code>BATCH_STEP_EXECUTION</code> counts. They return job-level exit details, but do not yet return step-level <code>EXIT_MESSAGE</code>, stack traces, arbitrary columns, or input-file contents.</p>
+        </section>
+        </div>
+    </details>
 
     <form method="post" action="/ask">
-        <label for="question">Your question</label>
+        <label for="question">Ask about your jobs</label>
         <textarea id="question" name="question" maxlength="2000" required
-                  placeholder="How many files completed today, and how many records were read?"
+                  placeholder="Why did the latest failed run fail?"
                   th:text="${question}"></textarea>
-        <div class="hint">For example: “Which files failed yesterday?”</div>
-        <button type="submit">Ask</button>
+        <div class="hint">Try “List jobs from November 1 through December 10” or “Show the last 4 runs”.</div>
+        <button type="submit">Ask assistant</button>
     </form>
 
     <section class="result" th:if="${answerHtml}" aria-live="polite">
@@ -117,5 +319,18 @@
     </section>
     <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
 </main>
+<script>
+    const guideModes = document.querySelectorAll('input[name="guide-mode"]');
+    const plainPanel = document.getElementById("guide-plain-panel");
+    const technicalPanel = document.getElementById("guide-technical-panel");
+
+    guideModes.forEach((mode) => {
+        mode.addEventListener("change", () => {
+            const technical = mode.value === "technical" && mode.checked;
+            plainPanel.hidden = technical;
+            technicalPanel.hidden = !technical;
+        });
+    });
+</script>
 </body>
 </html>
