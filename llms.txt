@@ -4,11 +4,11 @@
 
 ## Available Guides
 
-- [Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch](index.html): How Spring Integration complements Spring Batch in the adapter module by managing signal-based file polling, pre-execution validation, JobLaunchingGateway triggers, and post-batch archiving. (Version: 0.1.0)
+- [Spring Integration - automating file ingestion to spring-batch](index.html): How Spring Integration can automate file ingestion for Spring Batch ETL processes with readiness signals, pre-execution validation, job triggering, and post-batch file routing. (Version: 0.1.0)
 
 ## Architectural Takeaways
 
-### Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch
+### Spring Integration - automating file ingestion to spring-batch
 - Eliminate partial-read race conditions: Polling for companion signal files (*.GO) ensures large files are completely written before the batch job starts.
 - Filter corrupt files before batch submission: Discarding invalid files prior to launching avoids creating unnecessary JobExecution and StepExecution records in the database.
 - Bridge file flows to batch jobs seamlessly: Use JobLaunchingGateway and JobRequestHelper to dynamically inject file paths and unique run timestamps into JobParameters.

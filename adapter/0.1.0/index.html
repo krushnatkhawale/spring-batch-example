@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch - adapter</title>
+  <title>Spring Integration - automating file ingestion to spring-batch - adapter</title>
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch",
-    "description": "How Spring Integration complements Spring Batch in the adapter module by managing signal-based file polling, pre-execution validation, JobLaunchingGateway triggers, and post-batch archiving.",
+    "headline": "Spring Integration - automating file ingestion to spring-batch",
+    "description": "How Spring Integration can automate file ingestion for Spring Batch ETL processes with readiness signals, pre-execution validation, job triggering, and post-batch file routing.",
     "author": { "@type": "Person", "name": "Krushna Khawale" },
     "datePublished": "2026-11-27",
     "version": "0.1.0",
@@ -53,12 +53,12 @@
 
   <article>
     <div class="breadcrumb"><a href="https://krushnatkhawale.github.io/#/blogs">← Back to Blogs</a></div>
-    <h1>Automating File Ingestion and Lifecycle Management with Spring Integration and Spring Batch</h1>
+    <h1>Spring Integration - automating file ingestion to spring-batch</h1>
 
     <div class="post-meta-bar">
       <span>✍️ <strong>Krushna Khawale</strong></span>
       <span>📅 2026-11-27</span>
-      <span class="source-version-badge">📦 Source: <strong>0.1.0</strong> · <a href="https://github.com/krushnatkhawale/blogify/commit/2fd2d9b" target="_blank" rel="noopener" class="commit-link">commit 2fd2d9b ↗</a></span>
+      <span class="source-version-badge">📦 Source: <strong>0.1.0</strong> · <a href="https://github.com/krushnatkhawale/spring-batch-example/commit/98f7624" target="_blank" rel="noopener" class="commit-link">commit 98f7624 ↗</a></span>
       <div class="tags-container">
         <span class="tag">#Spring Integration</span>
         <span class="tag">#Spring Batch</span>
@@ -71,7 +71,7 @@
     <div class="callout callout-problem">
       <div class="callout-header">⚠️ The Problem</div>
       <div class="callout-body">
-        <p>Spring Batch excels at chunk-oriented data processing and transaction checkpoints, but it is strictly an execution engine. It cannot natively detect when an upstream producer has finished writing a file to disk, validate filenames prior to database record creation, or move files to archive and quarantine folders based on job results. Relying on basic cron jobs or custom file watchers introduces race conditions on partially written files, pollutes JobRepository tables with failed executions from invalid files, and leaves files stranded in input folders.</p>
+        <p>File-to-database and file-to-API ETL is a common Spring Batch use case, but a batch job normally starts only after an external system places a file. Cron jobs and custom watchers can miss partial uploads, run jobs for invalid inputs, and leave files without a clear processed or failed destination. Spring Integration provides the event-driven file-ingestion layer around Spring Batch: it detects readiness, validates and routes incoming files, launches the appropriate job, and moves the file after execution.</p>
       </div>
     </div>
 
@@ -113,6 +113,10 @@ end
     </div>
 
     <h2>Why Pair Spring Integration with Spring Batch?</h2>
+
+    <p>Automating file ingestion is a common ETL use case: an upstream system extracts data, writes it to a file, and deposits it in a directory. Spring Batch then handles the ETL work - reading records, transforming or validating them, and loading or calling downstream systems - while Spring Integration automates the event-driven file boundary around it.</p>
+
+    <p>This separation keeps the pipeline resilient. Spring Integration waits for a complete file, performs pre-flight checks, starts Spring Batch with file-specific parameters, and applies post-execution routing. Spring Batch remains responsible for chunk processing, retries, skips, transactions, and job metadata. Together, they turn a directory drop into a repeatable, observable ingestion process instead of an operator-driven or cron-scheduled batch.</p>
 
     <p>Spring Batch is the standard for chunk-oriented batch processing in Java. It excels at:</p>
     <ul class="md-ul">
