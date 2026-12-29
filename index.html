@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Spring Integration - automating file ingestion to spring-batch - adapter</title>
+  <title>Spring Integration - automating file ingestion to spring-batch - Spring Integration and Batch Example</title>
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json">
   {
@@ -14,7 +14,7 @@
     "author": { "@type": "Person", "name": "Krushna Khawale" },
     "datePublished": "2026-11-27",
     "version": "0.1.0",
-    "publisher": { "@type": "Organization", "name": "adapter" }
+    "publisher": { "@type": "Organization", "name": "Spring Integration and Batch Example" }
   }
   </script>
   <script>
@@ -25,6 +25,17 @@
       document.documentElement.setAttribute('data-mode', savedMode);
     })();
   </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5BJKLL1EXD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5BJKLL1EXD', {
+      page_path: window.location.pathname,
+      page_title: document.title
+    });
+  </script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
     mermaid.initialize({ startOnLoad: true, theme: 'default' });
@@ -33,7 +44,7 @@
 <body>
   <header>
     <div class="header-container">
-      <a href="https://krushnatkhawale.github.io/#/blogs" class="brand-title">⚡ adapter <span class="badge-compile-time">COMPILED</span></a>
+      <a href="https://krushnatkhawale.github.io/#/blogs" class="brand-title">⚡ Spring Integration and Batch Example <span class="badge-compile-time">COMPILED</span></a>
       <div class="header-actions">
         <nav class="nav-links">
           <a href="https://krushnatkhawale.github.io/#/blogs">← Back to Blogs</a>
@@ -58,6 +69,7 @@
     <div class="post-meta-bar">
       <span>✍️ <strong>Krushna Khawale</strong></span>
       <span>📅 2026-11-27</span>
+      <span class="visitor-counter-badge" id="blogify-views-badge" style="display:none;">👁️ <strong id="blogify-views-count">...</strong> views</span>
       <span class="source-version-badge">📦 Source: <strong>0.1.0</strong> · <a href="https://github.com/krushnatkhawale/spring-batch-example/commit/98f7624" target="_blank" rel="noopener" class="commit-link">commit 98f7624 ↗</a></span>
       <div class="tags-container">
         <span class="tag">#Spring Integration</span>
@@ -453,6 +465,30 @@ end
         startTimer();
       });
     });
+  </script>
+  <script>
+    (function() {
+      var ns = "krushnatkhawale-spring-batch-example";
+      var key = "spring-integration-automating-file-ingestion-to-spring-batch";
+      var badge = document.getElementById('blogify-views-badge');
+      var countEl = document.getElementById('blogify-views-count');
+      if (!badge || !countEl) return;
+      var fullKey = (ns ? ns + '_' : '') + key;
+      var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      var endpoint = isLocal ? 'get' : 'hit';
+      fetch('https://countapi.mileshilliard.com/api/v1/' + endpoint + '/' + encodeURIComponent(fullKey))
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          var count = data && (typeof data.value !== 'undefined' ? data.value : data.count);
+          if (typeof count !== 'undefined') {
+            countEl.textContent = Number(count).toLocaleString();
+            badge.style.display = 'inline-flex';
+          }
+        })
+        .catch(function(err) {
+          console.debug('Visitor counter unavailable', err);
+        });
+    })();
   </script>
 </body>
 </html>

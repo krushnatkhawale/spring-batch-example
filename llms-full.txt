@@ -1,4 +1,4 @@
-# adapter - Full Corpus
+# Spring Integration and Batch Example - Full Corpus
 
 ---
 

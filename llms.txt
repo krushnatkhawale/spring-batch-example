@@ -1,4 +1,4 @@
-# adapter
+# Spring Integration and Batch Example
 
 > Curated technical articles and architecture specifications generated directly from codebase and documentation.
 
